@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "api/setup.js": { "maxDuration": 300 },
+    "api/selftest.js": { "maxDuration": 300 },
+    "api/attest.js": { "maxDuration": 120 }
+  },
+  "headers": [{ "source": "/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-store" }] }]
+}
