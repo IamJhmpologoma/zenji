@@ -137,7 +137,7 @@ function ruleText(d) { const v = d.v; switch (d.kind) {
   case 'STAGE1_PASS': case 'STAGE2_PASS': return `Balance ${usd(v.balance)} ≥ target ${usd(v.target)} · ${v.tradingDays} trading days`;
   case 'FUNDED_OPEN': return `Commitment ${usd0(v.commitment)} · first cycle ${ts(v.firstCycle)}`;
   case 'PAYOUT': return `Profit ${usd(v.profit)} → 80% ${usd(v.share)} + carry ${usd(v.carryIn)} · cap ${usd0(v.cap)} · paid ${usd(v.payable)} · carry ${usd(v.carryOut)} · ${v.paidCycles}/6`;
-  case 'PAYOUT_SKIPPED': return `Skipped: ${v.reason}${v.reason === 'P4-CONSISTENCY' ? ` (best day ${usd(v.maxDayPnl)} > 40% of ${usd(v.profit)})` : ''}${v.reason === 'P6-FIRST-PAYOUT-DAYS' ? ` (${v.fundedDays}/5 funded trading days)` : ''}`;
+  case 'PAYOUT_SKIPPED': return `Skipped: ${v.reason}${v.reason === 'P6-FIRST-PAYOUT-DAYS' ? ` (${v.fundedDays}/5 funded trading days)` : ''}`;
   case 'SETTLEMENT': return `Carry ${usd(v.carryIn)} → paid ${usd(v.payable)}, forfeited ${usd(v.forfeited)}`;
   case 'GRADUATED': return '6 paid cycles · free next-tier evaluation';
   case 'SNAPSHOT': return `${v.day} close · balance ${usd(v.balance)} · equity ${usd(v.equity)}`;

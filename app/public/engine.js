@@ -1,7 +1,7 @@
 // Zenji evaluation engine v1 — deterministic, integer-only. Shared by the browser (live preview)
 // and the server attestation service (authoritative replay + signing).
 export const DAY=86400000;
-export const RB={version:1,
+export const RB={version:2,
   tiers:[
     {id:1,name:'$2.5K',size:250000,fee:2500,cap:12500,funded:true},
     {id:2,name:'$5K',size:500000,fee:4500,cap:25000,funded:true},
@@ -10,7 +10,7 @@ export const RB={version:1,
     {id:5,name:'$50K',size:5000000,fee:29900,cap:150000,funded:false},
     {id:6,name:'$100K',size:10000000,fee:49900,cap:250000,funded:false}],
   s1Bps:800,s2Bps:500,dailyBps:500,maxBps:1000,minDays:3,
-  splitBps:8000,cycleDays:14,firstPayoutDays:5,minPayout:5000,lifetime:6,consistBps:4000,
+  splitBps:8000,cycleDays:14,firstPayoutDays:5,minPayout:5000,lifetime:6,
   feeSplit:{vault:4500,ops:4000,emergency:1000,taxLegal:500},commitCycles:2,commissionPerLot:700,
   identityAllocationCap:5000000};
 export const tierOf=id=>RB.tiers.find(t=>t.id===id);
@@ -106,15 +106,13 @@ export class Engine{
     if(this.ph==='FAILED'){let pay=Math.min(this.carry,cap);if(pay<RB.minPayout)pay=0;
       this.emit(tc,'SETTLEMENT','P7-CLOSE-SETTLE',{carryIn:this.carry,payable:pay,forfeited:this.carry-pay,cap});this.carry=0;this.settle=false;return}
     const n=++this.cycleNo,profit=this.bal-this.start,eligible=this.paid>0||this.fDays.size>=RB.firstPayoutDays;
-    let maxDay=0;for(const d in this.dayPnl)maxDay=Math.max(maxDay,this.dayPnl[d]);
-    const consistent=profit<=0||maxDay*10000<=profit*RB.consistBps;
     let share=0,firm=0;
-    if(eligible&&profit>0&&consistent){share=bps(profit,RB.splitBps);firm=profit-share;this.bal-=profit;this.eq-=profit;this.dayRef=Math.max(0,this.dayRef-profit);this.dayPnl={}}
+    if(eligible&&profit>0){share=bps(profit,RB.splitBps);firm=profit-share;this.bal-=profit;this.eq-=profit;this.dayRef=Math.max(0,this.dayRef-profit);this.dayPnl={}}
     const carryIn=this.carry;let earned=carryIn+share,pay=eligible?Math.min(earned,cap):0;if(pay<RB.minPayout)pay=0;
     this.carry=earned-pay;
-    const v={cycle:n,profit,share,firm,carryIn,cap,payable:pay,carryOut:this.carry,fundedDays:this.fDays.size,maxDayPnl:maxDay};
+    const v={cycle:n,profit,share,firm,carryIn,cap,payable:pay,carryOut:this.carry,fundedDays:this.fDays.size};
     if(pay>0){this.paid++;v.paidCycles=this.paid;this.emit(tc,'PAYOUT','P1-SPLIT/P2-CAP',v)}
-    else{v.reason=!eligible?'P6-FIRST-PAYOUT-DAYS':(profit>0&&!consistent)?'P4-CONSISTENCY':(earned>0?'P3-MIN-PAYOUT':'NO-PROFIT');this.emit(tc,'PAYOUT_SKIPPED',v.reason,v)}
+    else{v.reason=!eligible?'P6-FIRST-PAYOUT-DAYS':(earned>0?'P3-MIN-PAYOUT':'NO-PROFIT');this.emit(tc,'PAYOUT_SKIPPED',v.reason,v)}
     if(this.paid>=RB.lifetime){this.ph='CLOSED';this.emit(tc,'GRADUATED','P5-LIFETIME',{paidCycles:this.paid,carryForfeited:this.carry,reward:'free evaluation, next tier'});this.carry=0}
   }
 }
